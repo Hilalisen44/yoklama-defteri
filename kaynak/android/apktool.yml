@@ -1,0 +1,24 @@
+!!brut.androlib.meta.MetaInfo
+apkFileName: YoklamaDefteri.apk
+compressionType: false
+doNotCompress:
+- png
+- arsc
+- resources.arsc
+isFrameworkApk: false
+packageInfo:
+  forcedPackageId: '127'
+  renameManifestPackage: null
+sdkInfo:
+  minSdkVersion: '24'
+  targetSdkVersion: '36'
+sharedLibrary: false
+sparseResources: false
+usesFramework:
+  ids:
+  - 1
+  tag: null
+version: 2.9.3
+versionInfo:
+  versionCode: '6'
+  versionName: '3.1'

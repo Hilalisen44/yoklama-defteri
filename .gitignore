@@ -1,0 +1,5 @@
+# Yükleme anahtarı ve şifreler asla GitHub'a gitmez
+*.jks
+*.keystore
+ANAHTAR-BILGISI.txt
+.pw
