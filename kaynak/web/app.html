@@ -257,6 +257,7 @@ textarea.code{font-family:var(--mono);font-size:13px;min-height:96px}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 .dots i.on{background:var(--accent)}
 .news li{margin-block:4px}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);text-decoration:none}
 .toast{display:flex;align-items:center;gap:12px}
 .toast button{background:transparent;color:inherit;border:1px solid currentColor;min-height:34px;padding:4px 10px;font-size:.85rem}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--paper);border-top:1px solid var(--line);
@@ -276,6 +277,7 @@ nav.tabs .badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--
     <div><div class="label">Yoklama Defteri</div><h1 id="title"></h1></div>
     <div class="date" id="today"></div>
   </header>
+  <div id="installNotice" class="notice" hidden></div>
   <div id="sampleNotice" class="notice" hidden></div>
   <div id="timerBar" hidden></div>
   <section data-view="bugun" id="v-bugun"></section>
@@ -295,6 +297,7 @@ const NAMES={
   tr:{days:['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],short:['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'],months:['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık']},
   en:{days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],short:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],months:['January','February','March','April','May','June','July','August','September','October','November','December']}};
 const EN={
+'Android uygulamasını indir: bildirimler ve ana ekran widget’ı onda var.':'Get the Android app: it has notifications and a home screen widget.','Uygulamayı indir':'Download app','iPhone’a kurmak için: alttaki Paylaş düğmesine bas, sonra “Ana Ekrana Ekle”.':'To install on iPhone: tap the Share button below, then “Add to Home Screen”.',
 'Şu an derstesin':'In class now',
 '{m} dk sonra':'in {m} min',
 '{h} saat sonra':'in {h} h',
@@ -1010,7 +1013,17 @@ function renderShell(){
   $('#title').textContent=t(TITLES[current]);
   const sn=$('#sampleNotice');sn.hidden=!S.isSample;sn.innerHTML=S.isSample?`<span>${t('Şu an örnek bir öğrencinin programını görüyorsun.')}</span><button class="primary sm" data-act="welcome">${t('Kendi programımı kur')}</button>`:'';
 }
-function renderAll(){applyLook();renderShell();renderToday();renderProgram();renderCourses();renderEvents();renderSettings();renderTimerBar();refreshDetail();$('#fab').hidden=current!=='dersler'||!S.courses.length}
+function renderInstall(){
+  const el=$('#installNotice');let off=false;try{off=localStorage.getItem('yd-install-off')==='1'}catch(e){}
+  const ua=navigator.userAgent||'',standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  const web=/^https?:$/.test(location.protocol)&&!IN_FRAME&&!IS_APP&&!standalone&&!off;
+  const android=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  if(!web||!(android||ios)){el.hidden=true;el.innerHTML='';return}
+  el.hidden=false;
+  el.innerHTML=android?`<span>${t('Android uygulamasını indir: bildirimler ve ana ekran widget’ı onda var.')}</span><div class="row"><a class="btn primary sm" href="YoklamaDefteri.apk" download>${t('Uygulamayı indir')}</a><button class="ghost sm" data-act="installOff">${t('Kapat')}</button></div>`
+    :`<span>${t('iPhone’a kurmak için: alttaki Paylaş düğmesine bas, sonra “Ana Ekrana Ekle”.')}</span><button class="ghost sm" data-act="installOff">${t('Kapat')}</button>`;
+}
+function renderAll(){applyLook();renderShell();renderInstall();renderToday();renderProgram();renderCourses();renderEvents();renderSettings();renderTimerBar();refreshDetail();$('#fab').hidden=current!=='dersler'||!S.courses.length}
 function commit(msg,undoSnap){save();renderAll();nativeSync();if(msg)toast(msg,undoSnap)}
 function show(tab){
   if(!TITLES[tab])tab='bugun';current=tab;
@@ -1184,6 +1197,7 @@ document.addEventListener('click',e=>{
   const a=el.dataset.act,t0=today();
   switch(a){
     case 'welcome':openWelcome();break;
+    case 'installOff':try{localStorage.setItem('yd-install-off','1')}catch(e){}renderInstall();break;
     case 'detail':openDetail(courseById(el.dataset.c));break;
     case 'whatsNew':openNews();break;
     case 'introNext':openIntro(Number(el.dataset.s));break;
