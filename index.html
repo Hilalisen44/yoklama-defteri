@@ -267,6 +267,8 @@ textarea.code{font-family:var(--mono);font-size:13px;min-height:96px}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 .dots i.on{background:var(--accent)}
 .news li{margin-block:4px}
+.inst{display:flex;flex-direction:column;gap:8px;width:100%}
+.inst p,.inst ol{margin:0}.inst ol{padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
 .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);text-decoration:none}
 .toast{display:flex;align-items:center;gap:12px}
 .toast button{background:transparent;color:inherit;border:1px solid currentColor;min-height:34px;padding:4px 10px;font-size:.85rem}
@@ -12710,6 +12712,26 @@ const NAMES={
   tr:{days:['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],short:['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'],months:['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık']},
   en:{days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],short:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],months:['January','February','March','April','May','June','July','August','September','October','November','December']}};
 const EN={
+'Bu linki {b} ile aç':'Open this link in {b}',
+'iPhone’da uygulama yalnızca Safari’den kurulur.':'On iPhone the app can only be installed from Safari.',
+'Bu uygulamanın içinden dosya inmeyebilir.':'Files may not download inside this app.',
+'Sağ üstteki ⋯ menüsünden “{b}’de aç” seç ya da linki kopyalayıp {b}’ye yapıştır.':'Choose “Open in {b}” from the ⋯ menu, or copy the link and paste it into {b}.',
+'Linki kopyala':'Copy link',
+'Android uygulamasını kur':'Install the Android app',
+'Bildirimler ve ana ekran widget’ı uygulamada var.':'The app has notifications and a home screen widget.',
+'Nasıl kurulur?':'How to install?',
+'“Uygulamayı indir”e bas. “Dosya zararlı olabilir” derse “Yine de indir”.':'Tap “Download app”. If it warns the file may be harmful, tap “Download anyway”.',
+'İnen YoklamaDefteri.apk dosyasına dokun (bildirimlerden ya da İndirilenler klasöründen).':'Tap the downloaded YoklamaDefteri.apk (from notifications or the Downloads folder).',
+'“Bilinmeyen uygulama” uyarısı çıkarsa Ayarlar’a gir ve “Bu kaynaktan izin ver”i aç, geri dön.':'If you see an “unknown app” warning, open Settings, turn on “Allow from this source”, and go back.',
+'“Yükle”ye bas. Play Protect sorarsa “Yine de yükle” de.':'Tap “Install”. If Play Protect asks, tap “Install anyway”.',
+'Uygulamayı aç. Verilerini taşımak istersen bu sayfada Ayarlar → Verilerim → Yedek’ten yedek alıp uygulamada yükleyebilirsin.':'Open the app. To move your data, back up here under Settings → My data → Backup and restore it in the app.',
+'iPhone’a kur':'Install on iPhone',
+'Ekranın altındaki Paylaş düğmesine bas':'Tap the Share button at the bottom of the screen',
+'Menüyü aşağı kaydır, “Ana Ekrana Ekle”ye dokun.':'Scroll down and tap “Add to Home Screen”.',
+'Sağ üstteki “Ekle”ye bas. Ana ekranında “Yoklama” simgesi çıkar.':'Tap “Add” at the top right. A “Yoklama” icon appears on your home screen.',
+'Uygulamayı artık o simgeden aç; verilerin orada saklanır.':'From now on open the app from that icon; your data is kept there.',
+'Link kopyalandı. Şimdi Safari ya da Chrome’u açıp adres çubuğuna yapıştır.':'Link copied. Now open Safari or Chrome and paste it into the address bar.',
+
 'Android uygulamasını indir: bildirimler ve ana ekran widget’ı onda var.':'Get the Android app: it has notifications and a home screen widget.','Uygulamayı indir':'Download app','iPhone’a kurmak için: alttaki Paylaş düğmesine bas, sonra “Ana Ekrana Ekle”.':'To install on iPhone: tap the Share button below, then “Add to Home Screen”.',
 'Şu an derstesin':'In class now',
 '{m} dk sonra':'in {m} min',
@@ -13426,16 +13448,43 @@ function renderShell(){
   $('#title').textContent=t(TITLES[current]);
   const sn=$('#sampleNotice');sn.hidden=!S.isSample;sn.innerHTML=S.isSample?`<span>${t('Şu an örnek bir öğrencinin programını görüyorsun.')}</span><button class="primary sm" data-act="welcome">${t('Kendi programımı kur')}</button>`:'';
 }
+function mobileWeb(){const ua=navigator.userAgent||'',standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  return /^https?:$/.test(location.protocol)&&!IN_FRAME&&!IS_APP&&!standalone&&(/Android|iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))}
 function renderInstall(){
   const el=$('#installNotice');let off=false;try{off=localStorage.getItem('yd-install-off')==='1'}catch(e){}
   const ua=navigator.userAgent||'',standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   const web=/^https?:$/.test(location.protocol)&&!IN_FRAME&&!IS_APP&&!standalone&&!off;
   const android=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
   if(!web||!(android||ios)){el.hidden=true;el.innerHTML='';return}
-  el.hidden=false;
-  el.innerHTML=android?`<span>${t('Android uygulamasını indir: bildirimler ve ana ekran widget’ı onda var.')}</span><div class="row"><a class="btn primary sm" href="YoklamaDefteri.apk" download>${t('Uygulamayı indir')}</a><button class="ghost sm" data-act="installOff">${t('Kapat')}</button></div>`
-    :`<span>${t('iPhone’a kurmak için: alttaki Paylaş düğmesine bas, sonra “Ana Ekrana Ekle”.')}</span><button class="ghost sm" data-act="installOff">${t('Kapat')}</button>`;
+  const inApp=/Instagram|FBAN|FBAV|FB_IAB|Line\/|Snapchat|TikTok|musical_ly|Twitter/i.test(ua);
+  const otherIOS=ios&&/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|GSA\//.test(ua);
+  const link=location.href.split('#')[0];
+  const shareIcon='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="Paylaş simgesi" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
+  const close=`<button class="ghost sm" data-act="installOff">${t('Kapat')}</button>`;
+  let h;
+  if(inApp||otherIOS){
+    const where=ios?'Safari':'Chrome';
+    h=`<div class="inst"><strong>${t('Bu linki {b} ile aç',{b:where})}</strong><p>${ios?t('iPhone’da uygulama yalnızca Safari’den kurulur.'):t('Bu uygulamanın içinden dosya inmeyebilir.')} ${t('Sağ üstteki ⋯ menüsünden “{b}’de aç” seç ya da linki kopyalayıp {b}’ye yapıştır.',{b:where})}</p>
+      <div class="row"><button class="btn primary sm" data-act="copyLink" data-l="${esc(link)}">${t('Linki kopyala')}</button>${close}</div></div>`;
+  }else if(android){
+    h=`<div class="inst"><strong>${t('Android uygulamasını kur')}</strong><p>${t('Bildirimler ve ana ekran widget’ı uygulamada var.')}</p>
+      <div class="row"><a class="btn primary sm" href="YoklamaDefteri.apk" download data-act="apkTap">${t('Uygulamayı indir')}</a>${close}</div>
+      <details data-key="inst-help" ${op('inst-help')||(apkTapped?'open':'')}><summary>${t('Nasıl kurulur?')}</summary><ol>
+        <li>${t('“Uygulamayı indir”e bas. “Dosya zararlı olabilir” derse “Yine de indir”.')}</li>
+        <li>${t('İnen YoklamaDefteri.apk dosyasına dokun (bildirimlerden ya da İndirilenler klasöründen).')}</li>
+        <li>${t('“Bilinmeyen uygulama” uyarısı çıkarsa Ayarlar’a gir ve “Bu kaynaktan izin ver”i aç, geri dön.')}</li>
+        <li>${t('“Yükle”ye bas. Play Protect sorarsa “Yine de yükle” de.')}</li>
+        <li>${t('Uygulamayı aç. Verilerini taşımak istersen bu sayfada Ayarlar → Verilerim → Yedek’ten yedek alıp uygulamada yükleyebilirsin.')}</li></ol></details></div>`;
+  }else{
+    h=`<div class="inst"><strong>${t('iPhone’a kur')}</strong><ol>
+        <li>${t('Ekranın altındaki Paylaş düğmesine bas')} ${shareIcon}</li>
+        <li>${t('Menüyü aşağı kaydır, “Ana Ekrana Ekle”ye dokun.')}</li>
+        <li>${t('Sağ üstteki “Ekle”ye bas. Ana ekranında “Yoklama” simgesi çıkar.')}</li></ol>
+      <p>${t('Uygulamayı artık o simgeden aç; verilerin orada saklanır.')}</p><div class="row">${close}</div></div>`;
+  }
+  el.hidden=false;el.innerHTML=h;
 }
+let apkTapped=false;
 function renderAll(){applyLook();renderShell();renderInstall();renderToday();renderProgram();renderCourses();renderEvents();renderSettings();renderTimerBar();refreshDetail();$('#fab').hidden=current!=='dersler'||!S.courses.length}
 function commit(msg,undoSnap){save();renderAll();nativeSync();if(msg)toast(msg,undoSnap)}
 function show(tab){
@@ -13610,6 +13659,8 @@ document.addEventListener('click',e=>{
   const a=el.dataset.act,t0=today();
   switch(a){
     case 'welcome':openWelcome();break;
+    case 'copyLink':copyText(el.dataset.l).then(ok=>toast(ok?t('Link kopyalandı. Şimdi Safari ya da Chrome’u açıp adres çubuğuna yapıştır.'):t('Kopyalanamadı, metni elle seç')));break;
+    case 'apkTap':apkTapped=true;openSet.add('inst-help');setTimeout(renderInstall,300);break;
     case 'installOff':try{localStorage.setItem('yd-install-off','1')}catch(e){}renderInstall();break;
     case 'detail':openDetail(courseById(el.dataset.c));break;
     case 'whatsNew':openNews();break;
@@ -13683,7 +13734,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderAll
 renderAll();
 let start='bugun';try{start=sessionStorage.getItem('yd-tab')||'bugun'}catch(e){}
 show(start);nativeSync();
-if(loaded.fresh&&!IN_FRAME)setTimeout(()=>openIntro(0),300);
+if(loaded.fresh&&!IN_FRAME&&!mobileWeb())setTimeout(()=>openIntro(0),300);
 else if(!loaded.fresh&&S.seen!==APPVER)setTimeout(openNews,400);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&document.querySelector('link[rel="manifest"]')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
