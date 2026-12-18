@@ -47,13 +47,17 @@ function renderToday(){
   const todayCount=slots.filter(x=>!x.hol).length,risky=S.courses.filter(c=>status(c).k!=='ok').length;
   const nh=upcomingHolidays(1)[0],ew=examWeekNow(),nw=nextExamWeek();
   const exam=S.settings.examMode;
-  let h=`<div class="summary-card"><div class="row between"><div><div class="hello-name">${S.profile.name?t('Merhaba, {n}',{n:esc(S.profile.name)}):t('Merhaba')}</div>${S.profile.school?`<div class="sc-sub">${esc(S.profile.school)}</div>`:''}</div>`+
-    `<span class="sc-chip">${inTerm?t('Dönemin {w}. haftası',{w:wk}):wk<1?t('Dönem başlamadı'):t('Dönem bitti')}</span></div>`+
-    (inTerm?`<div class="sc-prog" role="img" aria-label="${t('{w} haftalık dönemin {r} haftası kaldı.',{w:S.term.weeks,r:S.term.weeks-wk})}"><i style="width:${Math.round(wk/S.term.weeks*100)}%"></i></div>`:'')+
-    `<div class="sc-nums"><div><b>${todayCount}</b><span>${t('Bugünkü ders')}</span></div><div><b>${P.length}</b><span>${t('Bekleyen yoklama')}</span></div><div><b>${risky}</b><span>${t('Riskli ders')}</span></div></div>`+
-    (ew?`<div class="sc-sub"><strong>${esc(ew.n)}</strong> · ${t('son gün {d}',{d:fmtDate(ew.to)})}</div>`:nw&&diffDays(t0,nw.from)<=30?`<div class="sc-sub">${t('{n} başlıyor: {w}',{n:`<strong>${esc(nw.n)}</strong>`,w:daysWord(diffDays(t0,nw.from))})}</div>`:'')+
-    (nh?`<div class="sc-sub">${t('Sıradaki tatil: {n}, {when} ({d})',{n:`<strong>${esc(nh.n)}</strong>`,when:daysWord(diffDays(t0,nh.from)),d:rangeText(nh)})}</div>`:'')+
-    `<div class="row"><button class="sc-btn" data-act="examMode" aria-pressed="${exam}">${exam?t('Sınav modundan çık'):t('Sınav modu')}</button></div></div>`;
+  /* Kapak: etikette ad, okul ve dönemin haftaları; altında günün sayıları */
+  const W=S.term.weeks,cells=Array.from({length:W},(x,i)=>`<i class="${i+1<wk?'g':i+1===wk?'n':''}"></i>`).join('');
+  let h=`<div class="cover"><div class="etiket">
+      <div class="et-ad">${S.profile.name?esc(S.profile.name):t('Yoklama Defteri')}</div>
+      ${S.profile.school?`<div class="et-okul">${esc(S.profile.school)}</div>`:''}
+      <div class="et-donem"><span>${esc(S.term.name)}</span><span>${inTerm?t('{w}. hafta / {n}',{w:wk,n:W}):wk<1?t('Dönem başlamadı'):t('Dönem bitti')}</span></div>
+      <div class="et-hafta" style="--n:${W}" role="img" aria-label="${inTerm?t('{w} haftalık dönemin {r} haftası kaldı.',{w:W,r:W-wk}):''}">${cells}</div></div>`+
+    `<div class="cv-nums"><div><b>${todayCount}</b><span>${t('Bugünkü ders')}</span></div><div><b>${P.length}</b><span>${t('Bekleyen yoklama')}</span></div><div><b>${risky}</b><span>${t('Riskli ders')}</span></div></div>`+
+    (ew?`<div class="cv-note"><strong>${esc(ew.n)}</strong> · ${t('son gün {d}',{d:fmtDate(ew.to)})}</div>`:nw&&diffDays(t0,nw.from)<=30?`<div class="cv-note">${t('{n} başlıyor: {w}',{n:`<strong>${esc(nw.n)}</strong>`,w:daysWord(diffDays(t0,nw.from))})}</div>`:'')+
+    (nh?`<div class="cv-note">${t('Sıradaki tatil: {n}, {when} ({d})',{n:`<strong>${esc(nh.n)}</strong>`,when:daysWord(diffDays(t0,nh.from)),d:rangeText(nh)})}</div>`:'')+
+    `<button class="sc-btn" data-act="examMode" aria-pressed="${exam}">${exam?t('Sınav modundan çık'):t('Sınav modu')}</button></div>`;
   if(!S.courses.length){
     h+=`<div class="sheet empty">${art()}<h3>${t('Henüz ders eklemedin')}</h3><p>${t('Ders programını gir ya da bir sınıf arkadaşının program kodunu yükle.')}</p><div class="row" style="justify-content:center"><button class="primary" data-act="newCourse">${t('Ders ekle')}</button><button data-act="importCode">${t('Kod yükle')}</button></div></div>`;
     $('#v-bugun').innerHTML=h;updBadge(0);return;

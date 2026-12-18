@@ -1,7 +1,9 @@
 {
-  "surum": "3.2",
-  "kod": 7,
+  "surum": "3.3",
+  "kod": 8,
   "yenilikler": [
+    "Yeni görünüm: defter kapağı, etiket ve kalemle çarpılan devamsızlık kutucukları",
+    "Koyu temada daha okunaklı renkler",
     "Teori ve uygulama (lab) devamsızlığı ayrı sayılabiliyor",
     "Notlar esnek: vize ve finalin yanına ödev, proje, quiz, laboratuvar ekleyebilirsin",
     "Devamsızlık hakkını hafta ya da yüzde olarak da yazabilirsin, uygulama çevirir",

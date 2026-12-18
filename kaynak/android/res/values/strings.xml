@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Yoklama Defteri</string>
     <color name="ic_bg">#ff2445c4</color>
-    <color name="splash_bg">#ff2445c4</color>
+    <color name="splash_bg">#ff1f3ca8</color>
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@drawable/splash</item>
     </style>

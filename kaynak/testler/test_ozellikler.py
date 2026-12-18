@@ -33,7 +33,7 @@ async def main():
         await pg.click('#v-bugun .exrow [data-act="startTimerFor"] >> nth=0'); await pg.wait_for_timeout(1100)
         ok(await pg.is_visible('#v-bugun .clock'),'timer in exam mode')
         await pg.click('#v-bugun [data-act="stopTimer"]')
-        await pg.click('#v-bugun .summary-card [data-act="examMode"]'); await pg.wait_for_timeout(100)
+        await pg.click('#v-bugun .cover [data-act="examMode"]'); await pg.wait_for_timeout(100)
         ok(await pg.locator('.exrow').count()==0,'exam mode off')
         # courses
         await pg.click('nav [data-tab="dersler"]'); await pg.wait_for_timeout(150)

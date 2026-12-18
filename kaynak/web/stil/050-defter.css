@@ -1,0 +1,67 @@
+
+/* ================= 3.3 görünüm: yoklama defteri =================
+   Bugün ekranının üstü defter kapağı, üstünde beyaz etiket (ad, okul, dönem haftaları).
+   Devamsızlık kutucuklarına kalemle çarpı atılır; seçili sekmeyi kırmızı ayraç gösterir. */
+:root{
+  --bg:#e7ebf3; --paper:#ffffff; --sunk:#f2f5fa; --line:#d5dce9; --ink:#16203b; --muted:#56627d;
+  --accent:#1f3ca8; --accent-soft:#e3e8fa; --on-accent:#ffffff;
+  --ok:#1b7849; --ok-soft:#dff1e7; --warn:#9b5800; --warn-soft:#fbebd3; --bad:#c8323b; --bad-soft:#fbe2e3;
+  --cover:#1f3ca8; --pen:#d2353f; --pencil:#6a7695;
+  --label:#ffffff; --label-ink:#16203b; --label-sub:#4a5675; --label-rule:#c9d5ee; --label-done:#2a3a6b;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b1020; --paper:#141b2f; --sunk:#10172a; --line:#253152; --ink:#e8ecf6; --muted:#9aa5c1;
+  --accent:#93aaff; --accent-soft:#1d2950; --on-accent:#0a1230;
+  --ok:#5fd39b; --ok-soft:#14301f; --warn:#f2b65e; --warn-soft:#352812; --bad:#ff7a80; --bad-soft:#3a1a1e;
+  --cover:#1b2c70; --pen:#ff6b75; --pencil:#8d99b8; --label:#eef2fb; --label-rule:#c4cfea}}
+:root[data-theme="dark"]{
+  --bg:#0b1020; --paper:#141b2f; --sunk:#10172a; --line:#253152; --ink:#e8ecf6; --muted:#9aa5c1;
+  --accent:#93aaff; --accent-soft:#1d2950; --on-accent:#0a1230;
+  --ok:#5fd39b; --ok-soft:#14301f; --warn:#f2b65e; --warn-soft:#352812; --bad:#ff7a80; --bad-soft:#3a1a1e;
+  --cover:#1b2c70; --pen:#ff6b75; --pencil:#8d99b8; --label:#eef2fb; --label-rule:#c4cfea}
+
+/* kapak */
+.cover{background-color:var(--cover);color:#fff;border-radius:20px 20px 16px 16px;padding:16px 16px 16px 20px;display:flex;flex-direction:column;gap:14px;
+  background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 2px,transparent 2px 7px);box-shadow:inset 7px 0 0 rgba(0,0,0,.2)}
+.etiket{background:var(--label);color:var(--label-ink);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:5px;
+  box-shadow:inset 0 0 0 3px var(--label),inset 0 0 0 4.5px var(--label-rule),0 2px 0 rgba(0,0,0,.22)}
+.et-ad{font-family:var(--display);font-weight:700;font-size:1.45rem;line-height:1.15;padding-bottom:5px;border-bottom:1px solid var(--label-rule)}
+.et-okul{font-size:.9rem;color:var(--label-sub);padding-bottom:5px;border-bottom:1px solid var(--label-rule)}
+.et-donem{display:flex;justify-content:space-between;gap:8px;font-size:.88rem;font-weight:700;padding-top:2px}
+.et-donem span:first-child{color:var(--label-sub);font-weight:400}
+.et-hafta{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px}
+.et-hafta i{height:10px;border-radius:2px;border:1.5px solid var(--label-rule)}
+.et-hafta i.g{background:var(--label-done);border-color:var(--label-done)}
+.et-hafta i.n{background:#d2353f;border-color:#d2353f}
+.cv-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cv-nums div{display:flex;flex-direction:column;padding:0 12px;border-left:1px solid rgba(255,255,255,.28)}
+.cv-nums div:first-child{border-left:0;padding-left:2px}
+.cv-nums b{font-family:var(--display);font-weight:700;font-size:1.9rem;line-height:1.05}
+.cv-nums span{font-size:.8rem;opacity:.86;line-height:1.25}
+.cv-note{font-size:.9rem;opacity:.92}
+.cover .sc-btn{align-self:flex-start;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)}
+.cover .sc-btn[aria-pressed="true"]{background:#fff;color:var(--cover);border-color:#fff}
+
+/* kalemle çarpı atılan kutucuklar */
+.tick{width:18px;height:18px;border-radius:3px}
+.mticks i{width:11px;height:11px}
+.tick.used,.mticks i.u,.ok .tick.used,.ok .mticks i.u,.warn .tick.used,.warn .mticks i.u,.bad .tick.used,.bad .mticks i.u,.risk .mticks i.u,.tick.over,.mticks i.o{
+  opacity:1;border-color:var(--xc,var(--x));
+  background:linear-gradient(45deg,transparent 40%,var(--x) 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,var(--x) 40% 60%,transparent 60%),var(--xb,var(--paper))}
+.tick.used,.mticks i.u{--x:var(--pencil)}
+.warn .tick.used,.warn .mticks i.u{--x:var(--warn)}
+.bad .tick.used,.bad .mticks i.u,.risk .mticks i.u{--x:var(--pen)}
+.tick.over,.mticks i.o{--x:#fff;--xb:var(--pen);--xc:var(--pen)}
+
+/* sayılar yazı karakteriyle, saatler saat gibi kalır */
+.stat b,.cc-num,.big,.sc-nums b{font-family:var(--display);font-weight:700}
+.cc-num b{font-size:1.5rem}
+
+/* sayfalar ve kartlar */
+.sheet,.ccard,.block,.group{border-radius:12px}
+h1{font-size:2.15rem}
+
+/* seçili sekmenin üstünde kırmızı ayraç */
+nav.tabs button[aria-current="true"]::before{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:30px;height:7px;border-radius:5px 5px 0 0;background:var(--pen)}
+nav.tabs button[aria-current="true"]{color:var(--ink)}
+nav.tabs button[aria-current="true"] svg{color:var(--accent)}

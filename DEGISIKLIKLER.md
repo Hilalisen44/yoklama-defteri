@@ -2,6 +2,12 @@
 
 Her sürümde neyin değiştiği. Yeni sürüm çıkarırken en üste ekle (bkz. GELISTIRME.md, bölüm 9).
 
+## 3.3 · 18 Aralık 2026
+- Yeni görünüm: Bugün ekranının üstü defter kapağı; etikette ad, okul ve dönemin haftaları
+- Devamsızlık kutucuklarına kalemle çarpı atılıyor; hak aşılınca kutu kırmızıya boyanıyor
+- Seçili sekmeyi kırmızı ayraç gösteriyor; koyu temada daha okunaklı renkler
+- Android'de açık temada durum çubuğu sayfa rengiyle aynı
+
 ## 3.2 · 18 Aralık 2026
 - Teori ve uygulama (lab) devamsızlığı ayrı sayılabiliyor
 - Esnek not bileşenleri: vize ve finalin yanına ödev, proje, quiz, laboratuvar; hazır şablonlar, ağırlık toplamı kontrolü

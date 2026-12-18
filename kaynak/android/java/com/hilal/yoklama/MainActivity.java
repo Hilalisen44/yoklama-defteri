@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
         topBar = new View(this);
         bottomBar = new View(this);
         web = new WebView(this);
-        web.setBackgroundColor(darkBars ? 0xff10141c : 0xffeef1f6);
+        web.setBackgroundColor(darkBars ? 0xff0b1020 : 0xffe7ebf3);
         root.addView(topBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
         root.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         root.addView(bottomBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
@@ -112,19 +112,20 @@ public class MainActivity extends Activity {
     void applyBars(boolean dark) {
         darkBars = dark;
         if (topBar == null) return;
-        topBar.setBackgroundColor(dark ? 0xff10141c : 0xff2445c4);
-        bottomBar.setBackgroundColor(dark ? 0xff19202b : 0xffffffff);
-        web.setBackgroundColor(dark ? 0xff10141c : 0xffeef1f6);
+        topBar.setBackgroundColor(dark ? 0xff0b1020 : 0xffe7ebf3);
+        bottomBar.setBackgroundColor(dark ? 0xff141b2f : 0xffffffff);
+        web.setBackgroundColor(dark ? 0xff0b1020 : 0xffe7ebf3);
         View d = getWindow().getDecorView();
         int f = View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
+        if (!dark) f |= 0x2000; // açık durum çubuğu: koyu simgeler
         if (!dark && Build.VERSION.SDK_INT >= 26) f |= 0x10; // açık gezinme çubuğu: koyu simgeler
         if (Build.VERSION.SDK_INT < 30) f |= View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
         d.setSystemUiVisibility(f);
         if (Build.VERSION.SDK_INT >= 30) {
             try {
                 Object c = Window.class.getMethod("getInsetsController").invoke(getWindow());
-                // 0x08 açık durum çubuğu, 0x10 açık gezinme çubuğu; durum çubuğu her zaman koyu zeminli
-                c.getClass().getMethod("setSystemBarsAppearance", int.class, int.class).invoke(c, dark ? 0 : 0x10, 0x18);
+                // 0x08 açık durum çubuğu, 0x10 açık gezinme çubuğu: açık temada ikisi de koyu simgeli
+                c.getClass().getMethod("setSystemBarsAppearance", int.class, int.class).invoke(c, dark ? 0 : 0x18, 0x18);
             } catch (Exception e) { }
         }
     }

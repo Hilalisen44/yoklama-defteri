@@ -20,7 +20,7 @@ GitHub'a her yüklemede aynı kontroller **Actions** sekmesinde kendiliğinden �
 |---|---|
 | `kaynak/surum.json` | Sürüm numarası, Android sürüm kodu ve uygulamadaki “Yenilikler” listesi. Sürüm yalnızca burada yazılır. |
 | `kaynak/web/sablon.html` | Sayfanın iskeleti. `<!--CSS-->` ve `<!--JS-->` yerlerine derlemede dosyalar konur. |
-| `kaynak/web/stil/` | Görünüm (CSS), ad sırasıyla birleştirilir. |
+| `kaynak/web/stil/` | Görünüm (CSS), ad sırasıyla birleştirilir. Renkler `010-tema.css` içinde tanımlı; 3.3'ün defter görünümü `050-defter.css` içinde ve önceki renkleri ezer. |
 | `kaynak/web/js/` | Uygulamanın kodu, ad sırasıyla birleştirilir. |
 | `kaynak/web/fonts/`, `kaynak/web/kutuphaneler/` | Gömülü yazı tipleri ve QR kütüphaneleri. |
 | `kaynak/android/` | Android kabuğu: Java kodu, simgeler, manifest. |

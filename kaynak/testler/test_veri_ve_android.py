@@ -29,7 +29,8 @@ async def main():
         ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2); await ctx.clock.install(time=SAAT); pg=await ctx.new_page(); errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto(U); await pg.evaluate("d=>localStorage.setItem('yoklama-defteri-v2',JSON.stringify(d))",OLD); await pg.reload(); await pg.wait_for_timeout(700)
-        ok(await pg.is_visible('#dlg') and '3.2' in await pg.inner_text('#dlg'),'news dialog after update')
+        SURUM=json.load(open(os.path.join(KOK,'kaynak','surum.json')))['surum']
+        ok(await pg.is_visible('#dlg') and SURUM in await pg.inner_text('#dlg'),'news dialog after update')
         await pg.screenshot(path=OUT+'20_news.png')
         await pg.evaluate("document.getElementById('dlg').close()")
         await pg.click('nav [data-tab="dersler"]'); await pg.wait_for_timeout(100)
@@ -48,7 +49,7 @@ async def main():
         ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2); await ctx.add_init_script(BRIDGE); await ctx.clock.install(time=SAAT); pg=await ctx.new_page(); errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto(U); await pg.wait_for_timeout(300)
-        await pg.evaluate("d=>{d.seen='3.2';localStorage.setItem('yoklama-defteri-v2',JSON.stringify(d))}",OLD); await pg.reload(); await pg.wait_for_timeout(900)
+        await pg.evaluate("([d,v])=>{d.seen=v;localStorage.setItem('yoklama-defteri-v2',JSON.stringify(d))}",[OLD,SURUM]); await pg.reload(); await pg.wait_for_timeout(900)
         plan=await pg.evaluate("window.__plan")
         ends=[x for x in plan if x.get('mark')]
         ok(len(ends)>0 and ends[0]['acts']==['Geldim','Gelmedim','Ders yapılmadı'],'notif plan has mark actions (%d)'%len(ends))
