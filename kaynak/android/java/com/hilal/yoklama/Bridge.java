@@ -36,6 +36,19 @@ public class Bridge {
     }
 
     @JavascriptInterface
+    public void saveFile2(final String name, final String text, final String mime) {
+        act.runOnUiThread(new Runnable() { public void run() { act.saveDocument(name, text, mime); } });
+    }
+
+    @JavascriptInterface
+    public void printHtml(final String html, final String title) {
+        act.runOnUiThread(new Runnable() { public void run() { act.printHtml(html, title); } });
+    }
+
+    @JavascriptInterface
+    public String takeMarks() { return Notif.takeMarks(app); }
+
+    @JavascriptInterface
     public void schedule(String json) { Notif.schedule(app, json); }
 
     @JavascriptInterface

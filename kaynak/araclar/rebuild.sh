@@ -12,11 +12,11 @@ zo.write('/home/claude/yd3/classes.dex','classes.dex',compress_type=zipfile.ZIP_
 PY
 mv unsigned2.apk unsigned.apk
 java -jar /home/claude/yd2/tools/signer.jar -a unsigned.apk -o signed 2>&1 | grep -E "signature verified"
-cp signed/*.apk /mnt/user-data/outputs/YoklamaDefteri-3.1.apk
-cd aab; rm -rf mod base*.zip base.apk YoklamaDefteri-3.1.aab
+cp signed/*.apk /mnt/user-data/outputs/YoklamaDefteri-3.2.apk
+cd aab; rm -rf mod base*.zip base.apk YoklamaDefteri-3.2.aab
 python3 - <<'PY'
 s=open('/home/claude/yd3/apk/AndroidManifest.xml').read()
-s=s.replace('package="com.hilal.yoklama">','package="com.hilal.yoklama" android:versionCode="6" android:versionName="3.1">\n    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>',1)
+s=s.replace('package="com.hilal.yoklama">','package="com.hilal.yoklama" android:versionCode="7" android:versionName="3.2">\n    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>',1)
 open('/home/claude/yd3/aab/AndroidManifest.xml','w').write(s)
 PY
 ./aapt2_64 compile --dir /home/claude/yd3/apk/res -o res.zip
@@ -29,7 +29,7 @@ for r,d,f in os.walk('.'):
     for x in f: p=os.path.join(r,x)[2:]; zo.write(p,p)
 zo.close()
 PY
-cd ..; java -jar ../dl/bundletool.jar build-bundle --modules=base.zip --output=YoklamaDefteri-3.1.aab 2>&1 | grep -v "Picked up" || true
-PW=$(cat .pw); jarsigner -keystore upload.jks -storepass "$PW" -sigalg SHA256withRSA -digestalg SHA-256 YoklamaDefteri-3.1.aab yoklama-upload >/dev/null 2>&1
-jarsigner -verify YoklamaDefteri-3.1.aab 2>&1 | grep -E "verified"
-java -jar ../dl/bundletool.jar validate --bundle=YoklamaDefteri-3.1.aab >/dev/null 2>&1 && echo "aab valid"
+cd ..; java -jar ../dl/bundletool.jar build-bundle --modules=base.zip --output=YoklamaDefteri-3.2.aab 2>&1 | grep -v "Picked up" || true
+PW=$(cat .pw); jarsigner -keystore upload.jks -storepass "$PW" -sigalg SHA256withRSA -digestalg SHA-256 YoklamaDefteri-3.2.aab yoklama-upload >/dev/null 2>&1
+jarsigner -verify YoklamaDefteri-3.2.aab 2>&1 | grep -E "verified"
+java -jar ../dl/bundletool.jar validate --bundle=YoklamaDefteri-3.2.aab >/dev/null 2>&1 && echo "aab valid"

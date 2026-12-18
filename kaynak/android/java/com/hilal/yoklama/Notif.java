@@ -15,13 +15,17 @@ import org.json.JSONObject;
 
 public class Notif extends BroadcastReceiver {
     static final String ACTION = "com.hilal.yoklama.NOTIFY";
+    static final String MARK = "com.hilal.yoklama.MARK";
+    static final String[] STS = {"present", "absent", "cancelled"};
     static final String CHANNEL = "yoklama";
     static final int IMMUTABLE = 0x04000000;
 
     @Override
     public void onReceive(Context ctx, Intent intent) {
         if (ACTION.equals(intent.getAction())) {
-            show(ctx, intent.getIntExtra("id", 1), intent.getStringExtra("title"), intent.getStringExtra("text"));
+            show(ctx, intent.getIntExtra("id", 1), intent.getStringExtra("title"), intent.getStringExtra("text"), intent.getStringExtra("mark"), intent.getStringExtra("acts"));
+        } else if (MARK.equals(intent.getAction())) {
+            mark(ctx, intent);
         } else {
             schedule(ctx, MainActivity.prefs(ctx).getString("plan", "[]"));
             Widget.updateAll(ctx);
@@ -59,6 +63,12 @@ public class Notif extends BroadcastReceiver {
                 i.putExtra("id", id);
                 i.putExtra("title", o.optString("title"));
                 i.putExtra("text", o.optString("text"));
+                JSONObject mk = o.optJSONObject("mark");
+                JSONArray acts = o.optJSONArray("acts");
+                if (mk != null && acts != null && acts.length() == 3) {
+                    i.putExtra("mark", mk.toString());
+                    i.putExtra("acts", acts.optString(0) + "\n" + acts.optString(1) + "\n" + acts.optString(2));
+                }
                 PendingIntent pi = PendingIntent.getBroadcast(ctx, id, i, PendingIntent.FLAG_UPDATE_CURRENT | IMMUTABLE);
                 if (am != null) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
                 if (ids.length() > 0) ids.append(',');
@@ -68,7 +78,40 @@ public class Notif extends BroadcastReceiver {
         p.edit().putString("plan", json).putString("ids", ids.toString()).apply();
     }
 
-    static void show(Context ctx, int id, String title, String text) {
+    /* Bildirimdeki düğmeye basılınca yoklamayı kaydet; uygulama açılınca JS bunları alır */
+    static void mark(Context ctx, Intent intent) {
+        int id = intent.getIntExtra("id", 0);
+        String st = intent.getStringExtra("st");
+        try {
+            JSONObject m = new JSONObject(intent.getStringExtra("mark"));
+            m.put("st", st);
+            synchronized (Notif.class) {
+                SharedPreferences p = MainActivity.prefs(ctx);
+                JSONArray arr = new JSONArray(p.getString("marks", "[]"));
+                arr.put(m);
+                p.edit().putString("marks", arr.toString()).commit();
+            }
+        } catch (Exception e) { }
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) nm.cancel(id);
+        String label = intent.getStringExtra("label");
+        try { android.widget.Toast.makeText(ctx, label == null ? "Kaydedildi" : "Kaydedildi: " + label, android.widget.Toast.LENGTH_SHORT).show(); } catch (Exception e) { }
+        final MainActivity a = MainActivity.current;
+        if (a != null) a.runOnUiThread(new Runnable() { public void run() { a.js("window.YoklamaPullMarks&&YoklamaPullMarks()"); } });
+    }
+
+    static String takeMarks(Context ctx) {
+        synchronized (Notif.class) {
+            SharedPreferences p = MainActivity.prefs(ctx);
+            String s = p.getString("marks", "[]");
+            p.edit().remove("marks").commit();
+            return s;
+        }
+    }
+
+    static void show(Context ctx, int id, String title, String text) { show(ctx, id, title, text, null, null); }
+
+    static void show(Context ctx, int id, String title, String text, String mark, String acts) {
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         Notification.Builder b;
@@ -89,6 +132,19 @@ public class Notif extends BroadcastReceiver {
          .setColor(0xff2445c4)
          .setAutoCancel(true)
          .setContentIntent(PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | IMMUTABLE));
+        if (mark != null && acts != null && Build.VERSION.SDK_INT >= 23) {
+            String[] labels = acts.split("\n");
+            for (int k = 0; k < STS.length && k < labels.length; k++) {
+                Intent a = new Intent(ctx, Notif.class);
+                a.setAction(MARK);
+                a.putExtra("id", id);
+                a.putExtra("mark", mark);
+                a.putExtra("st", STS[k]);
+                a.putExtra("label", labels[k]);
+                PendingIntent pi = PendingIntent.getBroadcast(ctx, (id % 500000000) * 4 + k + 1, a, PendingIntent.FLAG_UPDATE_CURRENT | IMMUTABLE);
+                b.addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(ctx, icon != 0 ? icon : android.R.drawable.ic_popup_reminder), labels[k], pi).build());
+            }
+        }
         try { nm.notify(id, b.build()); } catch (Exception e) { }
     }
 }

@@ -23,6 +23,9 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
 import android.widget.Toast;
 import java.io.OutputStream;
 
@@ -34,11 +37,14 @@ public class MainActivity extends Activity {
     boolean darkBars;
     ValueCallback<Uri[]> fileCb;
     PermissionRequest pendingPerm;
-    String pendingSave;
+    String pendingSave, pendingName;
+    WebView printView;
+    static MainActivity current;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        current = this;
         darkBars = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         Window w = getWindow();
         w.setStatusBarColor(0);
@@ -145,11 +151,14 @@ public class MainActivity extends Activity {
         }
     }
 
-    void saveDocument(String name, String text) {
+    void saveDocument(String name, String text) { saveDocument(name, text, "application/json"); }
+
+    void saveDocument(String name, String text, String mime) {
         pendingSave = text;
+        pendingName = name;
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
-        i.setType("application/json");
+        i.setType(mime == null || mime.length() == 0 ? "application/octet-stream" : mime);
         i.putExtra(Intent.EXTRA_TITLE, name);
         try { startActivityForResult(i, REQ_SAVE); }
         catch (Exception e) { pendingSave = null; Toast.makeText(this, "Dosya kaydedilemedi", Toast.LENGTH_LONG).show(); }
@@ -195,7 +204,9 @@ public class MainActivity extends Activity {
                     OutputStream os = getContentResolver().openOutputStream(data.getData());
                     os.write(text.getBytes("UTF-8"));
                     os.close();
-                    Toast.makeText(this, "Yedek kaydedildi", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Kaydedildi", Toast.LENGTH_SHORT).show();
+                    String n = pendingName == null ? "" : pendingName.replace("\\", "").replace("'", "");
+                    js("window.YoklamaSaved&&YoklamaSaved('" + n + "')");
                 } catch (Exception e) {
                     Toast.makeText(this, "Dosya kaydedilemedi", Toast.LENGTH_LONG).show();
                 }
@@ -215,9 +226,41 @@ public class MainActivity extends Activity {
         }
     }
 
+    /* Dönem raporunu Android'in yazdırma ekranına gönderir; oradan "PDF olarak kaydet" seçilir */
+    void printHtml(String html, final String title) {
+        final WebView pv = new WebView(this);
+        printView = pv;
+        pv.getSettings().setJavaScriptEnabled(false);
+        pv.setWebViewClient(new WebViewClient() {
+            boolean done;
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, String url) { return true; }
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                if (done) return;
+                done = true;
+                try {
+                    PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                    PrintDocumentAdapter ad = v.createPrintDocumentAdapter(title);
+                    pm.print(title, ad, new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Yazdırma açılamadı", Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+        pv.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (current == this) current = null;
+        super.onDestroy();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        current = this;
         js("window.YoklamaResume&&YoklamaResume()");
     }
 
