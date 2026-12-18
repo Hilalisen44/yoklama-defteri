@@ -1,0 +1,32 @@
+/*
+VOICE: sakin, öğrenci dostu, net; sayılar kendini anlatır.
+IDEA: yoklama defteri: her devamsızlık bir kutucuk, hak dolunca kutular kırmızıya döner.
+PICTURE: bugünün dersleri ve bekleyen yoklamalar, büyük saatlerle asılı bir liste.
+COLOUR and TYPE: mürekkep mavisi, beyaz kâğıt; Familjen Grotesk başlık, Atkinson Hyperlegible metin, JetBrains Mono sayılar.
+LAYOUT: tek sütun defter sayfası, altta sabit sekme çubuğu, telefon öncelikli.
+*/
+:root{
+  --bg:#eef1f6; --paper:#ffffff; --ink:#18202f; --muted:#5a6578; --line:#dbe0e9; --sunk:#f5f7fb;
+  --accent:#2445c4; --accent-soft:#e5eafb; --on-accent:#ffffff;
+  --ok:#1d7a4b; --ok-soft:#e0f2e8; --warn:#9a5a00; --warn-soft:#fbeed8; --bad:#c22f28; --bad-soft:#fbe3e1;
+  --k0:#2445c4; --k1:#0f8a7e; --k2:#c2410c; --k3:#8b3fd1; --k4:#b8325f; --k5:#3f7d20; --k6:#a16207; --k7:#0e7490;
+  --display:"Familjen Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10141c; --paper:#19202b; --ink:#e7ebf2; --muted:#9ca6b8; --line:#2a3241; --sunk:#141a23;
+  --accent:#8ea4ff; --accent-soft:#222c4b; --on-accent:#0b1230;
+  --ok:#62d09a; --ok-soft:#163124; --warn:#f2b45c; --warn-soft:#382a14; --bad:#ff7f75; --bad-soft:#3b1c1a;
+  --k0:#8ea4ff; --k1:#4fd1c0; --k2:#fb923c; --k3:#c49bff; --k4:#f472a6; --k5:#86d35f; --k6:#facc15; --k7:#38bdf8;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10141c; --paper:#19202b; --ink:#e7ebf2; --muted:#9ca6b8; --line:#2a3241; --sunk:#141a23;
+  --accent:#8ea4ff; --accent-soft:#222c4b; --on-accent:#0b1230;
+  --ok:#62d09a; --ok-soft:#163124; --warn:#f2b45c; --warn-soft:#382a14; --bad:#ff7f75; --bad-soft:#3b1c1a;
+  --k0:#8ea4ff; --k1:#4fd1c0; --k2:#fb923c; --k3:#c49bff; --k4:#f472a6; --k5:#86d35f; --k6:#facc15; --k7:#38bdf8;
+  color-scheme:dark}
+:root[data-fs="l"]{font-size:112.5%}
+:root[data-fs="xl"]{font-size:125%}
+

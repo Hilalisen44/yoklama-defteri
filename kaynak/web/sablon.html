@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yoklama Defteri</title>
+<meta name="theme-color" content="#2445c4">
+<meta name="description" content="Devamsızlık hakkını, ders programını, notlarını, sınav ve ödev tarihlerini takip et.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Yoklama">
+<!--PWA-->
+<!--FONTS-->
+<style>
+<!--CSS--></style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="label">Yoklama Defteri</div><h1 id="title"></h1></div>
+    <div class="date" id="today"></div>
+  </header>
+  <div id="installNotice" class="notice" hidden></div>
+  <div id="sampleNotice" class="notice" hidden></div>
+  <div id="timerBar" hidden></div>
+  <section data-view="bugun" id="v-bugun"></section>
+  <section data-view="program" id="v-program" hidden></section>
+  <section data-view="dersler" id="v-dersler" hidden></section>
+  <section data-view="takvim" id="v-takvim" hidden></section>
+  <section data-view="ayarlar" id="v-ayarlar" hidden></section>
+</div>
+<button class="fab" id="fab" data-act="newCourse" hidden>+</button>
+<nav class="tabs" id="tabs"><div class="inner" id="tabsInner"></div></nav>
+<dialog id="dlg"><form id="dlgForm" novalidate></form></dialog>
+<!--LIBS-->
+<script>
+{
+<!--JS-->}
+</script>
+</body>
+</html>

@@ -3,3 +3,7 @@
 *.keystore
 ANAHTAR-BILGISI.txt
 .pw
+
+# Derleme çıktıları
+derleme/
+__pycache__/

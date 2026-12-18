@@ -12964,8 +12964,19 @@ function relDate(s){const k=diffDays(s,today());if(k===0)return t('Bugün');if(k
 function dur(mins){const h=Math.floor(mins/60),m=Math.round(mins%60);return h?t('{h} sa {m} dk',{h,m}):t('{m} dk',{m})}
 const addMin=(hhmm,min)=>{const [h,m]=hhmm.split(':').map(Number);const x=h*60+m+min;return pad(Math.floor(x/60)%24)+':'+pad(x%60)};
 
+/* ================= eklenti noktaları =================
+   Yeni bir özellik kendi dosyasında bunları kullanır; olaylar dosyasına dokunmak gerekmez.
+   Ayrıntı: GELISTIRME.md */
+const ACTIONS={},CHANGES=[],RENDERS=[];
+/* data-act="ad" olan bir düğmeye basılınca çalışır.  Örnek: onAct('selamla',el=>toast('Merhaba')) */
+function onAct(name,fn){ACTIONS[name]=fn}
+/* Bir giriş alanı değişince çalışır; işi yaptıysa true döndürür.  Örnek: onChange(el=>{if(el.id!=='x')return;...;return true}) */
+function onChange(fn){CHANGES.push(fn)}
+/* Ekran her yeniden çizildiğinde çalışır.  Örnek: onRender(()=>{...}) */
+function onRender(fn){RENDERS.push(fn)}
+
 /* ================= veri ================= */
-const APPVER='3.2';
+const APPVER='3.2';  /* kaynak/surum.json dosyasından gelir */
 const SCALE=[['AA',90,4],['BA',85,3.5],['BB',80,3],['CB',75,2.5],['CC',70,2],['DC',60,1.5],['DD',50,1],['FD',40,.5],['FF',0,0]];
 function termName(start){const d=parse(start),y=d.getFullYear(),m=d.getMonth();return m>=7?`${y}-${y+1} Güz`:m===0?`${y-1}-${y} Güz`:`${y-1}-${y} Bahar`}
 function defaultTermStart(){const n=new Date(),m=n.getMonth(),y=n.getFullYear();if(m>=8)return y+'-09-21';if(m===0)return (y-1)+'-09-21';return y+'-02-15'}
@@ -13824,7 +13835,7 @@ function renderInstall(){
   el.hidden=false;el.innerHTML=h;
 }
 let apkTapped=false;
-function renderAll(){applyLook();renderShell();renderInstall();renderToday();renderProgram();renderCourses();renderEvents();renderSettings();renderTimerBar();refreshDetail();$('#fab').hidden=current!=='dersler'||!S.courses.length}
+function renderAll(){applyLook();renderShell();renderInstall();renderToday();renderProgram();renderCourses();renderEvents();renderSettings();renderTimerBar();refreshDetail();$('#fab').hidden=current!=='dersler'||!S.courses.length;RENDERS.forEach(f=>{try{f()}catch(err){console.error(err)}})}
 function commit(msg,undoSnap){save();renderAll();nativeSync();if(msg)toast(msg,undoSnap)}
 function show(tab){
   if(!TITLES[tab])tab='bugun';current=tab;
@@ -14049,7 +14060,7 @@ function openIntro(step){
     <div class="row between" style="width:100%"><button type="button" class="ghost" data-act="introNext" data-s="${steps.length}">${t('Geç')}</button><button type="button" class="primary" data-act="introNext" data-s="${step+1}">${step===steps.length-1?t('Başlayalım'):t('İleri')}</button></div></div>`);
 }
 function openNews(){
-  const items=['Teori ve uygulama (lab) devamsızlığı ayrı sayılabiliyor','Notlar esnek: vize ve finalin yanına ödev, proje, quiz, laboratuvar ekleyebilirsin','Devamsızlık hakkını hafta ya da yüzde olarak da yazabilirsin, uygulama çevirir','Her dersin altında “Gelmezsen ne olur?”','Android’de ders bitince bildirimden tek dokunuşla yoklama','Program kodunda sınav tarihleri de geliyor; istediğin dersleri seçebilirsin','Yoğun hafta ve sınav çakışması uyarısı, aylık takvim görünümü','Bingöl Üniversitesi 2026–2027 akademik takvimi','Kredi özeti: şartlı geçtiğin ve kaldığın dersler','Hedef harf notu ve hedef ortalama hesabı','Sınav modu','Yedek hatırlatıcısı','Dönem raporu (PDF) ve Excel için CSV','Çalışma ve not grafikleri'];
+  const items=["Teori ve uygulama (lab) devamsızlığı ayrı sayılabiliyor", "Notlar esnek: vize ve finalin yanına ödev, proje, quiz, laboratuvar ekleyebilirsin", "Devamsızlık hakkını hafta ya da yüzde olarak da yazabilirsin, uygulama çevirir", "Her dersin altında “Gelmezsen ne olur?”", "Android’de ders bitince bildirimden tek dokunuşla yoklama", "Program kodunda sınav tarihleri de geliyor; istediğin dersleri seçebilirsin", "Yoğun hafta ve sınav çakışması uyarısı, aylık takvim görünümü", "Bingöl Üniversitesi 2026–2027 akademik takvimi", "Kredi özeti: şartlı geçtiğin ve kaldığın dersler", "Hedef harf notu ve hedef ortalama hesabı", "Sınav modu", "Yedek hatırlatıcısı", "Dönem raporu (PDF) ve Excel için CSV", "Çalışma ve not grafikleri"];  /* kaynak/surum.json dosyasındaki "yenilikler" listesi */
   openDlg(`<h2>${t('{v} sürümünde neler var',{v:APPVER})}</h2><ul class="news">${items.map(x=>`<li>${t(x)}</li>`).join('')}</ul><div class="row end"><button type="button" class="primary" data-close>${t('Tamam')}</button></div>`,null,()=>{if(S.seen!==APPVER){S.seen=APPVER;save()}});
 }
 
@@ -14124,6 +14135,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-tab],[data-act]');if(!el||el.closest('#dlgForm')&&!el.dataset.act)return;
   if(el.dataset.tab){show(el.dataset.tab);return}
   const a=el.dataset.act,t0=today();
+  if(ACTIONS[a]){ACTIONS[a](el,e);return}
   switch(a){
     case 'welcome':openWelcome();break;
     case 'copyLink':copyText(el.dataset.l).then(ok=>toast(ok?t('Link kopyalandı. Şimdi Safari ya da Chrome’u açıp adres çubuğuna yapıştır.'):t('Kopyalanamadı, metni elle seç')));break;
@@ -14195,7 +14207,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.key){d.open?openSet.add(d.dataset.key):openSet.delete(d.dataset.key)}},true);
 document.addEventListener('change',e=>{
-  const el=e.target;if(el.closest('#dlgForm')&&!el.dataset.comp&&!el.dataset.but&&!el.dataset.finsel&&!el.dataset.comptpl&&!el.dataset.credit&&!el.dataset.photoFor)return;
+  const el=e.target;
+  for(const f of CHANGES)if(f(el)===true)return;if(el.closest('#dlgForm')&&!el.dataset.comp&&!el.dataset.but&&!el.dataset.finsel&&!el.dataset.comptpl&&!el.dataset.credit&&!el.dataset.photoFor)return;
   if(el.dataset.comp){const c=courseById(el.dataset.c),x=c&&c.comps.find(y=>y.id===el.dataset.x);if(!x)return;const f=el.dataset.comp;
     if(f==='n')x.n=el.value.trim().slice(0,30)||x.n;else if(f==='w')x.w=Math.min(100,Math.max(0,Number(el.value)||0));else{let v=num(el.value);if(v!=null)v=Math.min(100,Math.max(0,v));x.v=v}
     commit(f==='v'?t('Not kaydedildi'):t('Kaydedildi'));return}

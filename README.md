@@ -26,15 +26,18 @@
 
 [Gizlilik politikası](gizlilik.html)
 
-## Klasörler
+## Geliştirme
+
+Kodun düzeni, yeni özellik ekleme, veri kuralları ve sürüm çıkarma adımları [GELISTIRME.md](GELISTIRME.md) dosyasında. Sürüm geçmişi [DEGISIKLIKLER.md](DEGISIKLIKLER.md) dosyasında.
 
 | Yol | İçerik |
 |---|---|
-| `index.html`, `sw.js`, `manifest.webmanifest` | Web uygulaması (GitHub Pages bunu yayınlar) |
+| `index.html`, `sw.js`, `manifest.webmanifest` | Web uygulaması (GitHub Pages bunu yayınlar; `derle.py` üretir) |
 | `YoklamaDefteri.apk` | Android kurulum dosyası |
-| `kaynak/web/app.html` | Uygulamanın kaynak kodu (fontlar ve QR kütüphaneleri derlemede eklenir) |
+| `kaynak/web/` | Uygulamanın kaynak kodu: `js/`, `stil/`, `sablon.html` |
 | `kaynak/android/` | Android tarafı: Java kodu, kaynaklar, manifest |
-| `kaynak/araclar/` | Derleme betikleri |
+| `kaynak/araclar/` | Derleme, kontrol ve APK betikleri |
+| `kaynak/testler/` | Otomatik testler |
 | `lisanslar/` | Kullanılan font ve kütüphanelerin lisansları |
 
 Geliştiren: Hilal İsen · Bingöl
